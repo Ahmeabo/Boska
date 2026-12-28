@@ -1,163 +1,36 @@
-# Boska — Barber Shop Booking App 💈
+# DOORAK — Investor Demo
 
-A Flutter mobile application that lets customers browse and book barber services online, with a dedicated admin dashboard for managing appointments in real time.
+**حجزك.. في مكانك**  
+DOORAK is a Flutter prototype for discovering barbershops, booking appointments, and managing a live waiting queue.
 
----
+## Investor demo scope
 
-## Features
+This branch is a presentation prototype, not a production service. It opens directly into a demo experience and includes three switchable roles:
 
-**Customer Side**
-- Google Sign-In authentication
-- Email & password sign-up / login with forgot-password flow
-- Onboarding screen for first-time users
-- Browse available barber services (Classic Shaving, Hair Washing, Hair Cutting, Beard Trimming, Facials, Kids Haircut)
-- Pick a date and time, then book a service with one tap
-- Booking confirmation via Firestore
+- **Customer:** browse sample barbershops and create a simulated booking.
+- **Barber:** review sample appointments and interact with the demo queue.
+- **Admin:** review illustrative platform metrics, salons, and activity.
+- **Language:** Arabic-first interface with an English toggle.
+- **Visual identity:** dark navy, gold, and white.
 
-**Admin Side**
-- Separate admin login screen
-- Real-time booking dashboard showing today's appointments (name, service, date, time, profile photo)
-- Mark a booking as **Done** to remove it from the queue
+All names, salons, appointments, ratings, and dashboard figures are sample data. Booking actions update local in-memory demo state only. Nothing is sent to a server or persisted.
 
----
+## Run locally
 
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Flutter (Dart) |
-| State Management | BLoC / Cubit (`flutter_bloc`) |
-| Backend | Firebase (Auth + Firestore) |
-| Auth Providers | Email/Password, Google Sign-In |
-| Local Storage | `shared_preferences` |
-| Functional Programming | `dartz` |
-| Navigation | Custom router extension |
-
----
-
-## Project Structure
-
-```
-lib/
-├── main.dart                  # App entry point, BLoC providers, theme
-├── bloc_observer.dart         # Global BLoC event observer
-├── firebase_options.dart      # Firebase platform config (auto-generated)
-├── core/
-│   ├── helper/                # Extensions (navigation, etc.)
-│   ├── router/                # Route definitions
-│   ├── storage/
-│   │   ├── database/          # Firestore CRUD (DatabaseMethods)
-│   │   └── preference/        # SharedPreferences helper
-│   └── widget/                # Shared UI widgets (common button, etc.)
-└── feature/
-    ├── splash/                # Splash screen
-    ├── onboarding/            # First-launch onboarding
-    ├── auth/
-    │   ├── login/             # User login (email + Google)
-    │   ├── sign_up/           # User registration
-    │   ├── forgot_password/   # Password reset
-    │   ├── admin_login/       # Admin-only login
-    │   └── first_login/       # Auth state checker cubit
-    ├── home/                  # Service listing screen
-    ├── service/               # Service detail + booking screen
-    └── dashboard/             # Admin bookings dashboard
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) ≥ 3.5.3
-- Dart SDK ^3.5.3
-- A Firebase project with **Authentication** and **Cloud Firestore** enabled
-
-### 1 — Clone the repository
-
-```bash
-git clone https://github.com/YoussefElqursh/Boska.git
-cd Boska
-```
-
-### 2 — Connect Firebase
-
-1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com).
-2. Enable **Email/Password** and **Google** sign-in providers under *Authentication → Sign-in method*.
-3. Create a **Cloud Firestore** database.
-4. Run the FlutterFire CLI to generate `firebase_options.dart`:
-
-```bash
-dart pub global activate flutterfire_cli
-flutterfire configure
-```
-
-### 3 — Install dependencies
+Requirements: Flutter SDK compatible with Dart 3.5.3 or newer.
 
 ```bash
 flutter pub get
-```
-
-### 4 — Run the app
-
-```bash
-# Debug on a connected device or emulator
 flutter run
-
-# Release build for Android
-flutter build apk --release
-
-# Release build for iOS
-flutter build ios --release
 ```
 
----
+No Firebase project or credentials are required for the investor demo entry point. The original Firebase-oriented feature files remain in the repository for later evaluation; they are not initialized by the demo entry point.
 
-## Firestore Data Model
+## Branches
 
-### Collection: `Services`
+- `master`: preserved original Boska fork.
+- `doorak-investor-demo`: DOORAK investor presentation prototype.
 
-Each document represents a single booking:
+## Important
 
-| Field | Type | Description |
-|---|---|---|
-| `User Name` | String | Customer's display name |
-| `User Email` | String | Customer's email address |
-| `User Image` | String | URL of customer's profile photo |
-| `Service Name` | String | e.g. "Classic Shaving" |
-| `Service Price` | Number | Price of the service |
-| `Service Description` | String | Optional description |
-| `Service Image` | String | Asset path for the service image |
-| `Service Date` | String | Formatted as `d/M/yyyy` |
-| `Service Time` | String | Formatted as `h:mm AM/PM` |
-
----
-
-## Available Services
-
-| Service | Icon |
-|---|---|
-| Classic Shaving | ✂️ |
-| Hair Washing | 💧 |
-| Hair Cutting | ✂️ |
-| Beard Trimming | 🪒 |
-| Facials | 🧖 |
-| Kids Haircut | 👦 |
-
----
-
-## Screenshots
-
-> _Screenshots coming soon._
-
----
-
-## Contributing
-
-Pull requests are welcome. For major changes, please open an issue first to discuss what you'd like to change.
-
----
-
-## License
-
-This project is open-source. See [LICENSE](LICENSE) for details.
+This prototype has not yet been built or device-tested in this workflow. The sample metrics are illustrative and must not be presented as actual business traction. Review the upstream project's license and asset rights before commercial distribution.
