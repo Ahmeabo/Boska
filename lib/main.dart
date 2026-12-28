@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 const navy = Color(0xFF101C32), navy2 = Color(0xFF1A2B48), gold = Color(0xFFD7AE58), bg = Color(0xFFF4F5F7), ink = Color(0xFF172033), muted = Color(0xFF7B8493);
 void main() => runApp(const DoorakApp());
@@ -25,11 +27,11 @@ class _DoorakAppState extends State<DoorakApp> {
         Expanded(child:_page())
       ]),
       bottomNavigationBar: NavigationBar(backgroundColor:Colors.white,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),indicatorColor:gold.withOpacity(.2),
-        destinations: role=='customer' ? [NavigationDestination(icon:const Icon(Icons.home_outlined),label:tr('الرئيسية','Home')),NavigationDestination(icon:const Icon(Icons.calendar_month_outlined),label:tr('حجوزاتي','Bookings')),NavigationDestination(icon:const Icon(Icons.person_outline),label:tr('حسابي','Profile'))]
+        destinations: role=='customer' ? [NavigationDestination(icon:const Icon(Icons.home_outlined),label:tr('الرئيسية','Home')),NavigationDestination(icon:const Icon(Icons.map_outlined),label:tr('الخريطة','Map')),NavigationDestination(icon:const Icon(Icons.calendar_month_outlined),label:tr('حجوزاتي','Bookings')),NavigationDestination(icon:const Icon(Icons.person_outline),label:tr('حسابي','Profile'))]
         : role=='barber' ? [NavigationDestination(icon:const Icon(Icons.dashboard_outlined),label:tr('اليوم','Today')),NavigationDestination(icon:const Icon(Icons.groups_outlined),label:tr('الدور','Queue')),NavigationDestination(icon:const Icon(Icons.person_outline),label:tr('حسابي','Profile'))]
         : [NavigationDestination(icon:const Icon(Icons.space_dashboard_outlined),label:tr('ملخص','Overview')),NavigationDestination(icon:const Icon(Icons.storefront_outlined),label:tr('الصالونات','Salons')),NavigationDestination(icon:const Icon(Icons.analytics_outlined),label:tr('التقارير','Reports'))])
     )));
-  Widget _page()=> role=='customer' ? (tab==1?_bookings():tab==2?_profile():_customer()) : role=='barber' ? (tab==1?_queue():tab==2?_profile():_barber()) : (tab==1?_salons():tab==2?_reports():_admin());
+  Widget _page()=> role=='customer' ? (tab==1?_mapPage():tab==2?_bookings():tab==3?_profile():_customer()) : role=='barber' ? (tab==1?_queue():tab==2?_profile():_barber()) : (tab==1?_salons():tab==2?_reports():_admin());
   Widget _customer()=>ListView(padding:const EdgeInsets.all(18),children:[
     _heading(tr('أهلاً بك 👋','Welcome 👋')),Text(tr('احجز دورك عند حلاقك المفضل بدون انتظار.','Book your barber without the waiting.'),style:const TextStyle(color:muted)),
     const SizedBox(height:18),Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[navy,navy2]),borderRadius:BorderRadius.circular(20)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -43,6 +45,33 @@ class _DoorakAppState extends State<DoorakApp> {
     leading:Container(width:48,height:48,decoration:BoxDecoration(color:navy,borderRadius:BorderRadius.circular(13)),child:const Icon(Icons.content_cut,color:gold)),
     title:Text(name,style:const TextStyle(fontWeight:FontWeight.bold,color:ink)),subtitle:Text('$address  •  ★ $rating  •  $price JOD',style:const TextStyle(color:muted,fontSize:11)),
     trailing:IconButton(onPressed:_book,icon:const Icon(Icons.arrow_forward_ios,size:16,color:navy))));
+  Widget _mapPage()=>Column(children:[
+    Padding(padding:const EdgeInsets.fromLTRB(16,16,16,10),child:Row(children:[
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        _heading(tr('الصالونات على الخريطة','Barbershops on the map')),
+        Text(tr('استكشف مواقع صالونات إربد القريبة','Explore nearby barbershops in Irbid'),style:const TextStyle(color:muted,fontSize:12))
+      ])),
+      const Icon(Icons.location_on_outlined,color:gold,size:28)
+    ])),
+    Expanded(child:FlutterMap(
+      options:MapOptions(initialCenter:LatLng(32.5556,35.8500),initialZoom:13),
+      children:[
+        TileLayer(urlTemplate:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',userAgentPackageName:'com.doorak.app'),
+        MarkerLayer(markers:[
+          Marker(point:LatLng(32.5568,35.8515),width:130,height:58,child:_mapMarker('The Gentlemen')),
+          Marker(point:LatLng(32.5485,35.8560),width:130,height:58,child:_mapMarker('Classic Barber')),
+          Marker(point:LatLng(32.5587,35.8395),width:130,height:58,child:_mapMarker('Royal Cut')),
+        ])
+      ])),
+    Container(color:Colors.white,padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),child:Row(children:[
+      const Icon(Icons.info_outline,color:muted,size:16),const SizedBox(width:7),
+      Expanded(child:Text(tr('مواقع تجريبية تقريبية لأغراض العرض.','Approximate demo locations for presentation only.'),style:const TextStyle(color:muted,fontSize:10)))
+    ]))
+  ]);
+  Widget _mapMarker(String name)=>GestureDetector(onTap:()=>_notice(name),child:Column(mainAxisSize:MainAxisSize.min,children:[
+    Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:navy,borderRadius:BorderRadius.circular(8),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.18),blurRadius:5)]),child:Text(name,style:const TextStyle(color:Colors.white,fontSize:9,fontWeight:FontWeight.bold))),
+    const Icon(Icons.location_on,color:gold,size:27)
+  ]));
   Widget _bookings()=>ListView(padding:const EdgeInsets.all(18),children:[_heading(tr('حجوزاتي','My bookings')),_bookingTile('The Gentlemen',tr('قص شعر + لحية','Haircut + beard'),confirmed?tr('مؤكد','Confirmed'):tr('بانتظار التأكيد','Awaiting confirmation'),'05:30 PM')]);
   Widget _barber()=>ListView(padding:const EdgeInsets.all(18),children:[_heading(tr('مرحباً، أحمد','Welcome, Ahmad')),Text(tr('ملخص عملك لهذا اليوم','Your business today'),style:const TextStyle(color:muted)),const SizedBox(height:16),Row(children:[Expanded(child:_stat(tr('حجوزات اليوم','Today bookings'),'$bookings',Icons.calendar_today)),const SizedBox(width:10),Expanded(child:_stat(tr('بانتظارهم','Waiting'),'3',Icons.people_outline))]),const SizedBox(height:20),_section(tr('الحجوزات القادمة','Upcoming appointments')),_queueTile('محمد خالد',tr('قص شعر','Haircut'),'05:30 PM',tr('قيد الانتظار','Waiting')),_queueTile('عمر أحمد',tr('حلاقة ذقن','Beard trim'),'06:00 PM',tr('قيد الانتظار','Waiting')),_queueTile('سامي يوسف',tr('قص شعر','Haircut'),'06:30 PM',tr('مؤكد','Confirmed'))]);
   Widget _queue()=>ListView(padding:const EdgeInsets.all(18),children:[_heading(tr('إدارة الدور المباشر','Live queue')),Text(tr('إدارة انتظار العملاء وتحديث حالتهم.','Manage customer waiting status.'),style:const TextStyle(color:muted)),_queueTile('محمد خالد',tr('قص شعر','Haircut'),'05:30 PM',tr('التالي','Next')),_queueTile('عمر أحمد',tr('حلاقة ذقن','Beard trim'),'06:00 PM',tr('بانتظار دوره','Waiting')),_queueTile('سامي يوسف',tr('قص شعر','Haircut'),'06:30 PM',tr('لاحقاً','Later')),FilledButton.icon(onPressed:()=>_notice(tr('تم تحديث حالة الدور التجريبية','Demo queue updated')),icon:const Icon(Icons.check),label:Text(tr('إنهاء الخدمة الحالية','Complete current service')))]);
